@@ -30,7 +30,44 @@ implementing the metadata and multidimensional-array interfaces.
 The repository is MIT licensed. Startup logs are JSON; `CC_LOGGING_LEVEL` accepts
 Go slog levels such as `DEBUG`, `INFO`, `WARN`, and `ERROR` (default `INFO`).
 
-The fragility curve plugin takes a set of input seeds representing natural variability and knowledge uncertainty for a given event, and will sample all fragility curves with a curve sample using the knowledge uncertainty seed, and a value sample (failure elevation) using the event seed.
+## Run locally without credentials
+
+Build the image above from the repository root. The build downloads dependencies.
+The examples run offline with Docker in Linux container mode. From the repository
+root, run these commands in PowerShell or Bash. On Linux, if UID 65532 cannot
+write to `examples/output`, add `--user "$(id -u):$(id -g)"` after `docker run`
+in Bash to run as your host user.
+
+```sh
+cd examples
+docker run --rm --network none --env-file .env-mnt -v "${PWD}:/model" fragility-curve-plugin:local
+docker run --rm --network none --env-file .env-mnt -e CC_PAYLOAD_ID=combine-csv -v "${PWD}:/model" fragility-curve-plugin:local
+docker run --rm --network none --env-file .env-mnt -e CC_PAYLOAD_ID=single-sample -v "${PWD}:/model" fragility-curve-plugin:local
+docker run --rm --network none --env-file .env-mnt -e CC_PAYLOAD_ID=all-samples -v "${PWD}:/model" fragility-curve-plugin:local
+```
+
+[.env-mnt](examples/.env-mnt) selects the filesystem store (`CC_STORE_TYPE=FS`)
+and sets `CC_FSB_ROOT_PATH=/model`. The SDK loads `/model/<CC_PAYLOAD_ID>/payload`.
+Each payload also uses `/model` as its local data root. `CC_EVENT_IDENTIFIER=1`
+identifies the run. Batch filenames use the one-based position in the seed array.
+
+| Payload | Synthetic inputs | Files in `examples/output/` |
+| --- | --- | --- |
+| [convert-csv](examples/convert-csv/payload) (default) | North curve | `north.json` |
+| [combine-csv](examples/combine-csv/payload) | North and south CSVs, in that order | `combined.json` |
+| [single-sample](examples/single-sample/payload) | Combined model and `inputs/event.json` | `single.json` |
+| [all-samples](examples/all-samples/payload) | Combined model and `inputs/events.json` | `elevations.csv` and `event-1.json` through `event-10.json` |
+
+Run `combine-csv` before either sampling example. The two conversion examples
+are independent. Rerunning an example replaces its ignored output files.
+Check that `single.json` matches `event-1.json` and that the CSV contains ten
+data rows under `event_number,north,south`. The first row should be
+`1,10.288131879119783,21.62557737399771`.
+
+Both samplers use `fragilitycurveplugin.block_seed` for natural variability
+and `realization_seed` for knowledge uncertainty. They ignore `event_seed`.
+The first event uses the same seeds in both examples. For batches of ten events
+or fewer, `all-samples` logs progress after writing each event file.
 
 ## Example Fragility Curve
 The table below gives an example of a fragility curve, the x values are probability and the y values are elevation. The elevation is represented as a distribution for a given probability of failure of the infrastructure being modeled. The elevation is expressed as a distributed variable to represent the uncertainty in the predicted elevation of failure for any given probability.

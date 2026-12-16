@@ -85,16 +85,8 @@ func (asa *AllSamplesAction) Run() error {
 		}
 	} else {
 		strdatab := strings.Builder{}
-		pathPattern := a.Outputs[0].Paths["event"]
-		fmt.Println(pathPattern)
-		tenpercent := len(modelResult) / 10
-		percent_complete := 0
 		for i, r := range modelResult {
 			istring := fmt.Sprintf("%v", i+1)
-			if i%tenpercent == 0 {
-				asa.Log("Progress", "percent", percent_complete)
-				percent_complete += 10
-			}
 			if i == 0 {
 				strdatab.WriteString("event_number")
 				for _, elev := range r.Results {
@@ -108,7 +100,6 @@ func (asa *AllSamplesAction) Run() error {
 			}
 			strdatab.WriteString("\n")
 
-			//a.Outputs[0].Paths["event"] = strings.ReplaceAll(pathPattern, "${VAR::eventnumber}", istring)
 			data, err := json.Marshal(r)
 			if err != nil {
 				asa.Log("failed to marshall event json", "error", err)
@@ -130,6 +121,9 @@ func (asa *AllSamplesAction) Run() error {
 				asa.Log("failed to copy output", "datasource", a.Outputs[0].Name, "pathkey", "event", "error", err)
 				return err
 			}
+			if percent, report := eventProgress(i+1, len(modelResult)); report {
+				asa.Log("Progress", "percent", percent)
+			}
 		}
 		data := []byte(strdatab.String())
 		input := cc.PutOpInput{
@@ -143,4 +137,12 @@ func (asa *AllSamplesAction) Run() error {
 		}
 	}
 	return nil
+}
+
+// Report each event for small batches and each crossed 10% threshold otherwise.
+func eventProgress(written, total int) (int, bool) {
+	if total == 0 || written == 0 {
+		return 0, false
+	}
+	return written * 100 / total, written*10/total != (written-1)*10/total
 }
