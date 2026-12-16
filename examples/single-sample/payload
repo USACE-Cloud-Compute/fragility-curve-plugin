@@ -1,0 +1,24 @@
+{
+  "stores": [{"name": "local", "store_type": "FS", "params": {"root": "/model"}}],
+  "inputs": [],
+  "outputs": [],
+  "actions": [
+    {
+      "name": "single-sample",
+      "type": "single-sample",
+      "inputs": [
+        {"name": "fragilitycurve", "store_name": "local", "paths": {"default": "output/combined.json"}},
+        {"name": "seeds", "store_name": "local", "paths": {"default": "inputs/event.json"}}
+      ],
+      "outputs": [
+        {
+          "name": "failure_elevations",
+          "store_name": "local",
+          "paths": {
+            "default": "output/single.json"
+          }
+        }
+      ]
+    }
+  ]
+}

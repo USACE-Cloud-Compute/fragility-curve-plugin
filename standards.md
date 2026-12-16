@@ -6,7 +6,7 @@ are proposed, not established as adopted here. The local draft reviewed was
 
 | Review area | Evidence and outstanding work |
 | --- | --- |
-| Action documentation (STD-DOC-001–002) | Compare registered actions in `internal/actions` with the README and action guides. Local, credential-free examples are still needed. |
+| Action documentation (STD-DOC-001–002) | The [local quick start](README.md#run-locally-without-credentials) covers all four registered actions with [filesystem examples](examples/). |
 | Wire compatibility (STD-WIRE-001–005, 022) | Compare payloads with the pinned Go SDK and central JSON schemas before changing keys or paths. |
 | Reproducibility and tests (STD-LANG-004–005) | Replace host-specific tests with isolated fixtures and reviewed expected results; test the production image. |
 | Runtime (STD-PLG-030–036) | Verify the scratch image, container command, certificates, writable paths and resource sizing. |

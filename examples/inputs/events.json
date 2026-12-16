@@ -1,0 +1,12 @@
+[
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 101, "block_seed": 201, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 102, "block_seed": 202, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 103, "block_seed": 203, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 104, "block_seed": 204, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 105, "block_seed": 205, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 106, "block_seed": 206, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 107, "block_seed": 207, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 108, "block_seed": 208, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 109, "block_seed": 209, "realization_seed": 301}}},
+  {"seeds": {"fragilitycurveplugin": {"event_seed": 110, "block_seed": 210, "realization_seed": 301}}}
+]

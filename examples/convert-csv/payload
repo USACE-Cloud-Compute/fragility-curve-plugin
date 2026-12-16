@@ -1,0 +1,23 @@
+{
+  "stores": [{"name": "local", "store_type": "FS", "params": {"root": "/model"}}],
+  "inputs": [],
+  "outputs": [],
+  "actions": [
+    {
+      "name": "convert-csv",
+      "type": "convert-csv",
+      "inputs": [
+        {"name": "curves", "store_name": "local", "paths": {"default": "inputs/north.csv"}}
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "store_name": "local",
+          "paths": {
+            "default": "output/north.json"
+          }
+        }
+      ]
+    }
+  ]
+}
