@@ -1,5 +1,34 @@
-# fragility-curves
+# Fragility Curve Plugin
+
+Repository class: **Plugin**.
 A fragility curve plugin for cloud wat.
+
+## Actions
+
+- [`convert-csv`](internal/actions/convert-csv.md) converts a CSV exported from
+  the paired-column fragility curve spreadsheet into the JSON model consumed by
+  the sampling actions. It does not read `.xlsx` files directly.
+- [`combine-csv`](internal/actions/convert-csv.md#combine-multiple-csv-files)
+  combines curves from several CSV inputs into one model.
+- [`single-sample`](internal/actions/single-sample.md) samples one event.
+- [`all-samples`](internal/actions/all-samples.md) samples an array of events.
+
+Conversion must run before sampling when the input is CSV. Existing JSON models
+can be supplied directly to the sampling actions. See [contributing](CONTRIBUTING.md)
+and the [standards review guide](standards.md). The plugin uses the Go SDK pinned
+in `go.mod`. `Dockerfile.dev` provides a development environment and
+`Dockerfile.prod` builds a CGO-disabled executable into a scratch image:
+
+```sh
+docker build -f Dockerfile.prod -t fragility-curve-plugin:local .
+```
+
+The image runs as UID 65532; mounted output directories must be writable by that
+user. It includes CA certificates for HTTPS access. The main executable does not
+register a TileDB store. The array-store options require a registered SDK store
+implementing the metadata and multidimensional-array interfaces.
+The repository is MIT licensed. Startup logs are JSON; `CC_LOGGING_LEVEL` accepts
+Go slog levels such as `DEBUG`, `INFO`, `WARN`, and `ERROR` (default `INFO`).
 
 The fragility curve plugin takes a set of input seeds representing natural variability and knowledge uncertainty for a given event, and will sample all fragility curves with a curve sample using the knowledge uncertainty seed, and a value sample (failure elevation) using the event seed.
 

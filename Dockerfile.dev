@@ -1,15 +1,11 @@
-FROM ghcr.io/usace-cloud-compute/cc-tiledb-base:latest
+FROM golang:1.27.5 AS toolchain
 
-ARG TILEDB_LIB=/usr/local/lib/tiledb
-ARG GO_VERSION=1.23.9
-ARG TARGETARCH
-
-ENV PATH=/go/bin:$PATH
-ENV CGO_LDFLAGS="-L${TILEDB_LIB}/lib"
-ENV CGO_CFLAGS="-I${TILEDB_LIB}/include"
-ENV GOROOT=/go
-ENV GOPATH=/src/go
-
-RUN echo "Building for arch: ${TARGETARCH}" &&\
-    wget https://golang.org/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz -P / &&\
-    tar -xvzf /go${GO_VERSION}.linux-${TARGETARCH}.tar.gz -C / 
+FROM ubuntu:24.04 AS dev
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates git make \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=toolchain /usr/local/go /usr/local/go
+ENV GOROOT=/usr/local/go GOPATH=/go GOTOOLCHAIN=local CGO_ENABLED=0
+ENV PATH="${GOROOT}/bin:${GOPATH}/bin:${PATH}"
+WORKDIR /workspace
+CMD ["/bin/bash"]

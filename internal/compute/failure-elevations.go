@@ -6,7 +6,7 @@ import (
 	"github.com/usace-cloud-compute/cc-go-sdk"
 )
 
-func WriteFailureElevationsToTiledb(iomanager cc.IOManager, storeName string, path string, results []ModelResult) error {
+func WriteFailureElevationsToArrayStore(iomanager cc.IOManager, storeName string, path string, results []ModelResult) error {
 	//get the store
 	ds, err := iomanager.GetStore(storeName)
 	if err != nil {
@@ -17,7 +17,7 @@ func WriteFailureElevationsToTiledb(iomanager cc.IOManager, storeName string, pa
 		locations = append(locations, l.Name)
 	}
 	//check if it is the right store type
-	tdbds, ok := ds.Session.(cc.MultiDimensionalArrayStore)
+	arrayStore, ok := ds.Session.(cc.MultiDimensionalArrayStore)
 	if ok {
 		arrayInput := cc.CreateArrayInput{
 			ArrayPath: path,
@@ -41,7 +41,7 @@ func WriteFailureElevationsToTiledb(iomanager cc.IOManager, storeName string, pa
 			CellLayout: cc.ROWMAJOR,
 			TileLayout: cc.COLMAJOR,
 		}
-		err = tdbds.CreateArray(arrayInput)
+		err = arrayStore.CreateArray(arrayInput)
 		if err != nil {
 			return err
 		}
@@ -66,7 +66,7 @@ func WriteFailureElevationsToTiledb(iomanager cc.IOManager, storeName string, pa
 			DataPath:  path,
 			ArrayType: cc.ARRAY_DENSE,
 		}
-		err = tdbds.PutArray(input)
+		err = arrayStore.PutArray(input)
 		if err != nil {
 			return err
 		}

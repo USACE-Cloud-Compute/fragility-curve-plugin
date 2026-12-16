@@ -20,19 +20,19 @@ type SeedSet struct {
 // seed list is a metadata record called "seed_columns" as a slice of string
 // seeds live in a dense array based on "seed_name" with two dimensions, columns being plugins (from the metadata list), rows being events.
 // array attributes are "realization_seed" as an int64 and "event_seed" as int64
-func ReadSeedsFromTiledb(ioManager cc.IOManager, tileDbStoreName string, datasetName string, seedSetName string) ([]SeedSet, error) {
+func ReadSeedsFromArrayStore(ioManager cc.IOManager, storeName string, datasetName string, seedSetName string) ([]SeedSet, error) {
 	seeds := make([]SeedSet, 0)
 	//get the metadata
-	store, err := ioManager.GetStore(tileDbStoreName)
+	store, err := ioManager.GetStore(storeName)
 	if err != nil {
 		return seeds, err
 	}
-	tdbms, ok := store.Session.(cc.MetadataStore)
+	metadataStore, ok := store.Session.(cc.MetadataStore)
 	if !ok {
-		return seeds, fmt.Errorf("the store named %v does not implement metadata store", tileDbStoreName)
+		return seeds, fmt.Errorf("the store named %v does not implement metadata store", storeName)
 	}
 	seedNames := make([]string, 0)
-	err = tdbms.GetMetadata("seed_columns", &seedNames)
+	err = metadataStore.GetMetadata("seed_columns", &seedNames)
 	if err != nil {
 		return seeds, err
 	}
@@ -41,9 +41,9 @@ func ReadSeedsFromTiledb(ioManager cc.IOManager, tileDbStoreName string, dataset
 		return seeds, fmt.Errorf("the seed set name %v does not exist in the metadata store under seed_columns", seedSetName)
 	}
 	//convert store to a dense array store
-	tdbmdas, ok := store.Session.(cc.MultiDimensionalArrayStore)
+	arrayStore, ok := store.Session.(cc.MultiDimensionalArrayStore)
 	if !ok {
-		return seeds, fmt.Errorf("the store named %v does not implement multidimensional array store", tileDbStoreName)
+		return seeds, fmt.Errorf("the store named %v does not implement multidimensional array store", storeName)
 	}
 	getArrayInput := cc.GetArrayInput{
 		Attrs:    []string{"realization_seed", "block_seed", "event_seed"}, //does this have to be in the same order as it was written?
@@ -51,7 +51,7 @@ func ReadSeedsFromTiledb(ioManager cc.IOManager, tileDbStoreName string, dataset
 		//BufferRange: []int64{0}, //how do i know how big of a buffer to input?
 		//SearchOrder: cc.ROWMAJOR,
 	}
-	result, err := tdbmdas.GetArray(getArrayInput)
+	result, err := arrayStore.GetArray(getArrayInput)
 	if err != nil {
 		return seeds, err
 	}

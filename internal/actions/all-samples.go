@@ -25,8 +25,8 @@ type AllSamplesAction struct {
 
 func (asa *AllSamplesAction) Run() error {
 	a := asa.Action
-	readSeedsFromTiledb := a.Attributes.GetBooleanOrDefault("seeds_format", false)
-	writeSamplesToTiledb := a.Attributes.GetBooleanOrDefault("elevations_format", false)
+	readSeedsFromArrayStore := a.Attributes.GetBooleanOrDefault("seeds_format", false)
+	writeSamplesToArrayStore := a.Attributes.GetBooleanOrDefault("elevations_format", false)
 	if len(a.Outputs) != 1 {
 		err := errors.New("more than one output was defined")
 		asa.Log("fatal error", "error", err)
@@ -47,10 +47,10 @@ func (asa *AllSamplesAction) Run() error {
 	}
 	//seeds
 	seeds := make([]compute.SeedSet, 0)
-	if readSeedsFromTiledb {
-		seeds, err = compute.ReadSeedsFromTiledb(a.IOManager, "store", "seeds", "fragilitycurveplugin") //improve this to not be hard coded.
+	if readSeedsFromArrayStore {
+		seeds, err = compute.ReadSeedsFromArrayStore(a.IOManager, "store", "seeds", "fragilitycurveplugin") //improve this to not be hard coded.
 		if err != nil {
-			asa.Log("failed to read seeds from tile db", "error", err)
+			asa.Log("failed to read seeds from array store", "error", err)
 			return err
 		}
 	} else {
@@ -77,10 +77,10 @@ func (asa *AllSamplesAction) Run() error {
 		asa.Log("failed to perform computeAll", "error", err)
 		return err
 	}
-	if writeSamplesToTiledb {
-		err = compute.WriteFailureElevationsToTiledb(a.IOManager, "store", "failure_elevations", modelResult)
+	if writeSamplesToArrayStore {
+		err = compute.WriteFailureElevationsToArrayStore(a.IOManager, "store", "failure_elevations", modelResult)
 		if err != nil {
-			asa.Log("failed to write failure elevations to tiledb", "error", err)
+			asa.Log("failed to write failure elevations to array store", "error", err)
 			return err
 		}
 	} else {

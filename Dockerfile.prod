@@ -1,42 +1,26 @@
-FROM ghcr.io/usace-cloud-compute/cc-tiledb-base:latest as builder
+FROM golang:1.27.5 AS toolchain
 
-ARG TILEDB_LIB=/usr/local/lib/tiledb
-ARG GO_VERSION=1.23.9
-ARG TARGETARCH
-
-ENV PATH=/go/bin:$PATH
-ENV CGO_LDFLAGS="-L${TILEDB_LIB}/lib"
-ENV CGO_CFLAGS="-I${TILEDB_LIB}/include"
-ENV GOROOT=/go
-ENV GOPATH=/src/go
-
-RUN echo "Building for arch: ${TARGETARCH}" &&\
-    wget https://golang.org/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz -P / &&\
-    tar -xvzf /go${GO_VERSION}.linux-${TARGETARCH}.tar.gz -C /
-
-#-------------
-
-RUN apt update &&\
-	apt -y install gdal-bin gdal-data libgdal-dev
-
-COPY . /src
-
+FROM ubuntu:24.04 AS builder
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=toolchain /usr/local/go /usr/local/go
+ENV GOROOT=/usr/local/go GOPATH=/go GOTOOLCHAIN=local CGO_ENABLED=0
+ENV PATH="${GOROOT}/bin:${GOPATH}/bin:${PATH}"
 WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
+COPY main.go ./
+COPY internal/ internal/
+ARG VERSION=dev
+ARG VCS_REF=unknown
+ARG BUILD_DATE=unknown
+RUN --network=none go build -mod=readonly -trimpath \
+    -ldflags="-X main.version=${VERSION} -X main.commit=${VCS_REF} -X main.date=${BUILD_DATE}" \
+    -o /fragility-curves .
 
-RUN go build -o fragility-curves
-
-FROM ubuntu:24.04 AS prod
-
-ARG TILEDB_LIB=/usr/local/lib/tiledb
-
-ENV PATH=/root/.local/bin:$PATH
-ENV LD_LIBRARY_PATH="${TILEDB_LIB}/lib"
-ENV VCPKG_FORCE_SYSTEM_BINARIES=1
-ENV LIBRARY_PATH="${TILEDB_LIB}/lib"
-
-RUN apt update &&\
-    apt -y install libssl-dev libbz2-dev libgdbm-dev uuid-dev libncurses-dev libffi-dev libgdbm-compat-dev sqlite3 lzma lzma-dev &&\
-    apt -y install gdal-bin gdal-data libgdal-dev
-
-COPY --from=builder /usr/local/lib/tiledb /usr/local/lib/tiledb
-COPY --from=builder /src/fragility-curves /app/fragility-curves
+FROM scratch AS prod
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /fragility-curves /app/fragility-curves
+USER 65532:65532
+CMD ["/app/fragility-curves"]
