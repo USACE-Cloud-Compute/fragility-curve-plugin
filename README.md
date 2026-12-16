@@ -69,6 +69,13 @@ and `realization_seed` for knowledge uncertainty. They ignore `event_seed`.
 The first event uses the same seeds in both examples. For batches of ten events
 or fewer, `all-samples` logs progress after writing each event file.
 
+## Regression tests
+
+Run `go test -mod=readonly -count=1 -shuffle=on ./...` and `go vet ./...` from
+the repository root. The suite runs all four examples twice in temporary
+directories and checks the results against [stored outputs](testdata/golden).
+See the [test guide](testdata/README.md) for Docker commands and baseline review.
+
 ## Example Fragility Curve
 The table below gives an example of a fragility curve, the x values are probability and the y values are elevation. The elevation is represented as a distribution for a given probability of failure of the infrastructure being modeled. The elevation is expressed as a distributed variable to represent the uncertainty in the predicted elevation of failure for any given probability.
 
