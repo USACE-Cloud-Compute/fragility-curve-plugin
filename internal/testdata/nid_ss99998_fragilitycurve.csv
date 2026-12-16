@@ -1,0 +1,16 @@
+hydraulic model unit,synthetic-unit
+2d connection name,nid_ss99998
+Breach FID,6
+NLD System id,
+NLD System Name,
+NLD Segment id,
+NIDID,SS99998
+NID Dam Name,Fake Dam
+failure mode,synthetic
+source,synthetic
+Top Elev,12
+Toe Elev,10
+stage,probability
+10,0
+11,0.5
+12,1

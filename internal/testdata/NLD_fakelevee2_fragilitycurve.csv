@@ -1,0 +1,16 @@
+hydraulic model unit,synthetic-unit
+2d connection name,NLD_fakelevee2
+Breach FID,2
+NLD System id,SYNTHETIC
+NLD System Name,"Fake, Levee"
+NLD Segment id,FAKE
+NIDID,
+NID Dam Name,
+failure mode,synthetic
+source,synthetic
+Top Elev,12
+Toe Elev,10
+stage,probability
+10,0
+11,0.5
+12,1

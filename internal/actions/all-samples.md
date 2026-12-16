@@ -25,8 +25,8 @@ The action implements the `cc.ActionRunner` interface and registers itself under
 ### Action
 | Attribute | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `seeds_format` | bool | No | When true seeds are read from an event store |
-| `elevations_format` | bool | No | When true elevations are read from an event store |
+| `seeds_format` | bool | No | When true, read seeds using the SDK metadata and multidimensional-array store interfaces (default false). |
+| `elevations_format` | bool | No | When true, write elevations using the SDK metadata and multidimensional-array store interfaces (default false). |
 
 ### Global
 No global attribute configuration required
@@ -43,19 +43,11 @@ No global attribute configuration required
  - output should be configured as a single data source with a **Path** key of **default**
 
 ### STORES
- - at least one of two stores is required:
-   - if an event store is being used, then a DataStore named 'store' and configured for tiledb, is required:
-   ```json
-    {
-      "name": "store",
-      "store_type": "TILEDB",
-      "profile": "FFRD",
-      "params": {
-        "root": "model-library/ffrd-trinity/conformance/simulations"
-      }
-    }
-    ```
-   - if a file store is required, then a DataStore named 'seeds' is required:
+ - If either array-store option is true, a registered store named `store` must
+   implement both `MetadataStore` and `MultiDimensionalArrayStore`. The executable
+   does not register a TileDB implementation. The seed array path is `seeds` and
+   the output array path is `failure_elevations`.
+ - For file-based data sources, configure a store such as:
    ```json
     {
       "name": "FFRD",
@@ -65,7 +57,7 @@ No global attribute configuration required
         "root": "model-library/ffrd-trinity"
       }
     }
-   ``` 
+   ```
 
 ## Configuration Examples
 
